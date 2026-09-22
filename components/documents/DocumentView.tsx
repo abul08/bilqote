@@ -326,10 +326,13 @@ export default function DocumentView({
                 <h3 className="font-semibold mb-2">Client Information</h3>
                 <div className="text-sm space-y-1">
                   <p><strong>Name:</strong> {document.clients.name}</p>
+                  <p><strong>Phone:</strong> {document.clients.phone}</p>
                   {document.clients.organization && (
                     <p><strong>Organization:</strong> {document.clients.organization}</p>
                   )}
-                  <p><strong>Email:</strong> {document.clients.email}</p>
+                  {document.clients.email && (
+                    <p><strong>Email:</strong> {document.clients.email}</p>
+                  )}
                 </div>
               </div>
             )}

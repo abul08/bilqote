@@ -33,7 +33,8 @@ export interface Client {
   user_id: string
   name: string
   organization: string | null
-  email: string
+  phone: string
+  email: string | null
   created_at?: string
 }
 

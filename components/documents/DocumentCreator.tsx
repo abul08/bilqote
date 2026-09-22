@@ -16,14 +16,14 @@ import { Plus, Trash2, Save } from "lucide-react"
 import { DocumentType, Currency, QuoteData, LineItem, Client } from "@/types/database"
 import { calculateDocumentTotal } from "@/lib/utils/calculations"
 import { CurrencyDisplay } from "@/components/ui/CurrencyDisplay"
-import { cn } from "@/lib/utils"
+import { cn, generatePublicId } from "@/lib/utils"
 
 export default function DocumentCreator({ userId }: { userId: string }) {
   const router = useRouter()
   const [documentType, setDocumentType] = useState<DocumentType>("QUOTATION")
   const [currency, setCurrency] = useState<Currency>("USD")
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null)
-  const [newClient, setNewClient] = useState({ name: "", organization: "", email: "" })
+  const [newClient, setNewClient] = useState({ name: "", organization: "", phone: "", email: "" })
   const [saveClient, setSaveClient] = useState(false)
   const [lineItems, setLineItems] = useState<LineItem[]>([{ name: "", quantity: 1, rate: 0 }])
   const [taxRate, setTaxRate] = useState(0)
@@ -55,7 +55,7 @@ export default function DocumentCreator({ userId }: { userId: string }) {
   }, [loadClients])
 
   const saveNewClientToDatabase = async () => {
-    if (!newClient.name || !newClient.email) {
+    if (!newClient.name || !newClient.phone) {
       return null
     }
 
@@ -67,7 +67,8 @@ export default function DocumentCreator({ userId }: { userId: string }) {
         user_id: userId,
         name: newClient.name,
         organization: newClient.organization || null,
-        email: newClient.email
+        phone: newClient.phone,
+        email: newClient.email || null
       })
       .select()
       .single()
@@ -143,12 +144,12 @@ export default function DocumentCreator({ userId }: { userId: string }) {
 
     // Create or select client
     let clientId = selectedClientId
-    if (!clientId && (newClient.name || newClient.email)) {
-      if (!newClient.name || !newClient.email) {
+    if (!clientId && (newClient.name || newClient.phone)) {
+      if (!newClient.name || !newClient.phone) {
         toast({
           variant: "destructive",
           title: "Error",
-          description: "Client name and email are required",
+          description: "Client name and phone number are required",
         })
         setSaving(false)
         return
@@ -171,7 +172,8 @@ export default function DocumentCreator({ userId }: { userId: string }) {
             user_id: userId,
             name: newClient.name,
             organization: newClient.organization || null,
-            email: newClient.email
+            phone: newClient.phone,
+            email: newClient.email || null
           })
           .select()
           .single()
@@ -191,8 +193,7 @@ export default function DocumentCreator({ userId }: { userId: string }) {
     }
 
     // Generate public_id for sharing
-    const docTypePrefix = documentType === "INVOICE" ? "inv" : "quo"
-    const publicId = `${docTypePrefix}_${crypto.randomUUID().slice(0, 8)}`
+    const publicId = generatePublicId(documentType)
 
     // Save document
     const { data: document, error: docError } = await supabase
@@ -337,7 +338,7 @@ export default function DocumentCreator({ userId }: { userId: string }) {
                   value={selectedClientId || ""}
                   onValueChange={(value) => {
                     setSelectedClientId(value)
-                    setNewClient({ name: "", organization: "", email: "" })
+                    setNewClient({ name: "", organization: "", phone: "", email: "" })
                     setSaveClient(false)
                   }}
                   placeholder="Select client..."
@@ -361,13 +362,25 @@ export default function DocumentCreator({ userId }: { userId: string }) {
                     <Label htmlFor="client-phone-no" className="pb-2">Phone Number *</Label>
                     <Input
                       id="client-phone-no"
-                      value={newClient.organization}
-                      onChange={(e) => setNewClient({ ...newClient, organization: e.target.value })}
+                      value={newClient.phone}
+                      onChange={(e) => {
+                        setNewClient({ ...newClient, phone: e.target.value })
+                        setSelectedClientId(null)
+                      }}
                       placeholder="+960 123 4567"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="client-email" className="pb-2">Email *</Label>
+                    <Label htmlFor="client-organization" className="pb-2">Organization</Label>
+                    <Input
+                      id="client-organization"
+                      value={newClient.organization}
+                      onChange={(e) => setNewClient({ ...newClient, organization: e.target.value })}
+                      placeholder="Company Name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="client-email" className="pb-2">Email</Label>
                     <Input
                       id="client-email"
                       type="email"

@@ -258,12 +258,17 @@ export async function generatePDF(
       doc.setFont("helvetica", "normal")
       doc.text(client.name, margin, yPos)
       yPos += 5
+      doc.text(`Phone: ${client.phone}`, margin, yPos)
+      yPos += 5
       if (client.organization) {
         doc.text(client.organization, margin, yPos)
         yPos += 5
       }
-      doc.text(client.email, margin, yPos)
-      yPos += 15
+      if (client.email) {
+        doc.text(`Email: ${client.email}`, margin, yPos)
+        yPos += 5
+      }
+      yPos += 10
     }
 
     // Due Date (for invoices)

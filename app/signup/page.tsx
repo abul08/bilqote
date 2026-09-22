@@ -121,42 +121,42 @@ export default function SignupPage() {
               <div className="p-4 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
                 <p className="text-sm text-blue-800 dark:text-blue-200">
                   {info}
-                  {info.includes("check your email") && (
-                    <div className="mt-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (!email) return
-                          setLoading(true)
-                          const supabase = createClient()
-                          const { error } = await supabase.auth.resend({
-                            type: 'signup',
-                            email: email,
-                          })
-                          if (error) {
-                            toast({
-                              variant: "destructive",
-                              title: "Error",
-                              description: error.message,
-                            })
-                          } else {
-                            setInfo("Verification email resent! Please check your inbox.")
-                            toast({
-                              variant: "success",
-                              title: "Success",
-                              description: "Verification email resent! Please check your inbox.",
-                            })
-                          }
-                          setLoading(false)
-                        }}
-                        className="text-sm underline text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                        disabled={loading}
-                      >
-                        Resend verification email
-                      </button>
-                    </div>
-                  )}
                 </p>
+                {info.includes("check your email") && (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!email) return
+                        setLoading(true)
+                        const supabase = createClient()
+                        const { error } = await supabase.auth.resend({
+                          type: 'signup',
+                          email: email,
+                        })
+                        if (error) {
+                          toast({
+                            variant: "destructive",
+                            title: "Error",
+                            description: error.message,
+                          })
+                        } else {
+                          setInfo("Verification email resent! Please check your inbox.")
+                          toast({
+                            variant: "success",
+                            title: "Success",
+                            description: "Verification email resent! Please check your inbox.",
+                          })
+                        }
+                        setLoading(false)
+                      }}
+                      className="text-sm underline text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                      disabled={loading}
+                    >
+                      Resend verification email
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             <div className="space-y-2">
